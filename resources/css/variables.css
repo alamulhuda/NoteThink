@@ -1,0 +1,78 @@
+:root {
+  /* Fonts */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+
+  /* Colors - Light Mode (Default) */
+  --bg-sidebar: #ffffff;
+  --bg-app: #f9fafb;
+  --bg-workspace-btn: #f3f4f6;
+  --bg-workspace-hover: #e5e7eb;
+  --bg-active-pill: #cee5ff;
+  --bg-hover: #f3f4f6;
+  
+  --text-active-pill: #1d4ed8;
+  --text-primary: #1f2937;
+  --text-secondary: #4b5563;
+  --text-muted: #9ca3af;
+  --text-header: #6b7280;
+  
+  --border-color: #f3f4f6;
+  --border-sidebar: #e5e7eb;
+  --accent-color: #2563eb;
+  --accent-color-hover: #1d4ed8;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+
+  /* Transitions */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s ease;
+  
+  /* Sizing */
+  --sidebar-width: 260px;
+}
+
+/* Dark Mode Variables - Media Query & Selector override */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-sidebar: #111827;
+    --bg-app: #030712;
+    --bg-workspace-btn: #1f2937;
+    --bg-workspace-hover: #374151;
+    --bg-active-pill: #1e3a8a;
+    --bg-hover: #1f2937;
+    
+    --text-active-pill: #60a5fa;
+    --text-primary: #f9fafb;
+    --text-secondary: #d1d5db;
+    --text-muted: #6b7280;
+    --text-header: #9ca3af;
+    
+    --border-color: #1f2937;
+    --border-sidebar: #374151;
+    --accent-color: #3b82f6;
+    --accent-color-hover: #60a5fa;
+  }
+}
+
+[data-theme="dark"] {
+  --bg-sidebar: #111827;
+  --bg-app: #030712;
+  --bg-workspace-btn: #1f2937;
+  --bg-workspace-hover: #374151;
+  --bg-active-pill: #1e3a8a;
+  --bg-hover: #1f2937;
+  
+  --text-active-pill: #60a5fa;
+  --text-primary: #f9fafb;
+  --text-secondary: #d1d5db;
+  --text-muted: #6b7280;
+  --text-header: #9ca3af;
+  
+  --border-color: #1f2937;
+  --border-sidebar: #374151;
+  --accent-color: #3b82f6;
+  --accent-color-hover: #60a5fa;
+}
