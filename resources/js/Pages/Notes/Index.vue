@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
 import AppLayout from '@/Layouts/AppLayout.vue'
-import NotesScreen from '@/components/features/notes/NotesScreen.vue'
+import NotesScreen from '@/Components/features/notes/NotesScreen.vue'
 import type { Note } from '@/types/note'
 
 const props = defineProps<{
