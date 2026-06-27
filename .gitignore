@@ -28,3 +28,6 @@ Thumbs.db
 
 # Ignore nested VS Code repository
 vscode/
+
+*storybook.log
+storybook-static
