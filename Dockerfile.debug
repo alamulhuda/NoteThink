@@ -1,0 +1,4 @@
+FROM node:22-alpine
+WORKDIR /app
+COPY . .
+RUN find /app/resources/js/Components/ -type f 2>/dev/null | head -20; echo "---"; ls -la /app/resources/js/Components/features/ 2>&1 || echo "features dir not found"
