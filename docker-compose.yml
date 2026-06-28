@@ -8,10 +8,41 @@ services:
     volumes:
       - notethink-storage:/app/storage
       - ./.env:/app/.env
+      - ./app:/app/app
+      - ./config:/app/config
+      - ./database:/app/database
+      - ./public:/app/public
+      - ./resources:/app/resources
+      - ./routes:/app/routes
+      - ./composer.json:/app/composer.json
+      - ./composer.lock:/app/composer.lock
+      - ./vendor:/app/vendor
     environment:
       - APP_ENV=local
       - APP_DEBUG=true
       - APP_URL=http://localhost:8000
+      - VITE_DEV_SERVER_URL=http://vite:5173
+
+  vite:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: build
+    working_dir: /app
+    command: npx vite --host 0.0.0.0
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./resources:/app/resources
+      - ./public:/app/public
+      - ./vite.config.js:/app/vite.config.js
+      - ./tailwind.config.js:/app/tailwind.config.js
+      - ./postcss.config.js:/app/postcss.config.js
+    environment:
+      - NODE_ENV=development
+      - APP_URL=http://app:8000
+    depends_on:
+      - app
 
 volumes:
   notethink-storage:
