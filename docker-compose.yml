@@ -14,6 +14,7 @@ services:
       - ./public:/app/public
       - ./resources:/app/resources
       - ./routes:/app/routes
+      - ./vendor:/app/vendor
       - ./composer.json:/app/composer.json
       - ./composer.lock:/app/composer.lock
     environment:
@@ -21,27 +22,31 @@ services:
       - APP_DEBUG=true
       - APP_URL=http://localhost:8000
       - VITE_DEV_SERVER_URL=http://vite:5173
+    depends_on:
+      - vite
 
   vite:
     build:
       context: .
       dockerfile: Dockerfile
-      target: build
+      target: vite-dev
     working_dir: /app
     command: npx vite --host 0.0.0.0
     ports:
       - "5173:5173"
     volumes:
+      - ./.env:/app/.env
       - ./resources:/app/resources
       - ./public:/app/public
+      - ./vendor:/app/vendor
       - ./vite.config.js:/app/vite.config.js
       - ./tailwind.config.js:/app/tailwind.config.js
       - ./postcss.config.js:/app/postcss.config.js
+      - ./package.json:/app/package.json
+      - ./package-lock.json:/app/package-lock.json
     environment:
       - NODE_ENV=development
       - APP_URL=http://app:8000
-    depends_on:
-      - app
 
 volumes:
   notethink-storage:

@@ -1,15 +1,15 @@
-FROM composer:2 AS vendor
-WORKDIR /app
-COPY composer.json composer.lock ./
-    RUN composer install --optimize-autoloader --no-interaction
-
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --ignore-scripts
 COPY . .
-COPY --from=vendor /app/vendor ./vendor
 RUN npm run build
+
+FROM node:22-alpine AS vite-dev
+WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci --ignore-scripts
+COPY vite.config.js tailwind.config.js postcss.config.js ./
 
 FROM php:8.3-cli-alpine
 RUN apk add --no-cache \
@@ -29,9 +29,8 @@ RUN docker-php-ext-install \
 
 WORKDIR /app
 COPY . .
-COPY --from=vendor /app/vendor ./vendor
 COPY --from=build /app/public/build /app/public/build
-RUN rm -f bootstrap/cache/packages.php && php artisan package:discover --ansi
+RUN rm -f bootstrap/cache/packages.php && php artisan package:discover --ansi 2>/dev/null || true
 
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 

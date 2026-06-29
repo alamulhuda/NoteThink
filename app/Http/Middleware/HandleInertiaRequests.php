@@ -2,38 +2,40 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Task;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
-    /**
-     * The root template that is loaded on the first page visit.
-     *
-     * @var string
-     */
     protected $rootView = 'app';
 
-    /**
-     * Determine the current asset version.
-     */
     public function version(Request $request): ?string
     {
         return parent::version($request);
     }
 
-    /**
-     * Define the props that are shared by default.
-     *
-     * @return array<string, mixed>
-     */
     public function share(Request $request): array
     {
-        return [
+        $user = $request->user();
+
+        $shared = [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
             ],
         ];
+
+        if ($user) {
+            $shared['workspaces'] = $user->workspaces()->get();
+            $shared['activeWorkspaceId'] = $user->active_workspace_id;
+            $shared['projects'] = $user->projects()->get();
+            $shared['archivedNotes'] = $user->archivedNotes()->get();
+            $shared['archivedTasks'] = Task::whereHas('taskGroup.project', function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+            })->where('is_archived', true)->get();
+        }
+
+        return $shared;
     }
 }

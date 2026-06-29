@@ -64,6 +64,7 @@ const handleArchiveNote = (id: string) => {
     <NotesScreen
       :notes="notes"
       :searchQuery="searchQuery"
+      :activeNoteId="activeNoteId"
       @select-note="activeNoteId = $event"
       @add-note="handleCreateNote"
       @delete-note="handleDeleteNote"

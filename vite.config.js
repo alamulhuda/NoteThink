@@ -21,6 +21,10 @@ export default defineConfig({
     cors: true,
     origin: 'http://localhost:5173',
     allowedHosts: ['app', 'vite', 'localhost'],
+    hmr: {
+      host: 'localhost',
+      protocol: 'ws',
+    },
     proxy: {
       '/api': process.env.APP_URL || 'http://localhost:8000',
       '/sanctum': process.env.APP_URL || 'http://localhost:8000',
@@ -33,7 +37,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': '/resources/js'
+      '@': path.resolve(dirname, 'resources/js')
     }
   }
 });

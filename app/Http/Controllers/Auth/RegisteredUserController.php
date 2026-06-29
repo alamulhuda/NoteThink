@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\Workspace;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,6 +45,13 @@ class RegisteredUserController extends Controller
         ]);
 
         event(new Registered($user));
+
+        $workspace = Workspace::create([
+            'user_id' => $user->id,
+            'name' => 'My Workspace',
+        ]);
+
+        $user->update(['active_workspace_id' => $workspace->id]);
 
         Auth::login($user);
 
