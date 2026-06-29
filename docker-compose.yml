@@ -38,7 +38,6 @@ services:
       - ./.env:/app/.env
       - ./resources:/app/resources
       - ./public:/app/public
-      - ./vendor:/app/vendor
       - ./vite.config.js:/app/vite.config.js
       - ./tailwind.config.js:/app/tailwind.config.js
       - ./postcss.config.js:/app/postcss.config.js

@@ -18,7 +18,8 @@ RUN apk add --no-cache \
     unzip \
     oniguruma-dev \
     libxml2-dev \
-    sqlite-dev
+    sqlite-dev \
+    git
 
 RUN docker-php-ext-install \
     pdo_sqlite \
@@ -27,7 +28,12 @@ RUN docker-php-ext-install \
     bcmath \
     fileinfo
 
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
 WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-interaction --no-progress --no-suggest 2>/dev/null || true
+
 COPY . .
 COPY --from=build /app/public/build /app/public/build
 RUN rm -f bootstrap/cache/packages.php && php artisan package:discover --ansi 2>/dev/null || true
