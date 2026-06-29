@@ -16,7 +16,6 @@ services:
       - ./routes:/app/routes
       - ./composer.json:/app/composer.json
       - ./composer.lock:/app/composer.lock
-      - ./vendor:/app/vendor
     environment:
       - APP_ENV=local
       - APP_DEBUG=true
