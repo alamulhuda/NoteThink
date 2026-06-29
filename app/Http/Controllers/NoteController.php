@@ -22,6 +22,7 @@ class NoteController extends Controller
                 'title' => $n->title,
                 'content' => $n->content ?? '',
                 'updatedAt' => $n->updated_at->toISOString(),
+                'isArchived' => $n->is_archived,
             ]),
             'activeNoteId' => $notes->first()?->id ? (string) $notes->first()->id : null,
         ]);

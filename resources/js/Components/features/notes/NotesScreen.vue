@@ -1,56 +1,185 @@
 <script setup lang="ts">
+import { ref, computed } from 'vue'
+import { router } from '@inertiajs/vue3'
 import type { Note } from '@/types/note'
+import NotesSidebar from './NotesSidebar.vue'
+import NotesEditor from './NotesEditor.vue'
 
-defineProps<{
-  notes: Note[]
+const props = defineProps<{
   searchQuery: string
+  notes: Note[]
+  activeNoteId: string
 }>()
 
 const emit = defineEmits<{
-  (e: 'select-note', id: string): void
-  (e: 'add-note'): void
-  (e: 'delete-note', id: string): void
+  (e: 'update:activeNoteId', id: string): void
   (e: 'archive-note', id: string): void
-  (e: 'update-title', title: string): void
-  (e: 'update-content', content: string): void
 }>()
+
+let saveTimeout: any = null
+
+const activeNoteId = ref(props.activeNoteId || props.notes[0]?.id || '')
+
+const isSortedAlphabetically = ref(false)
+const showOptionsMenu = ref(false)
+
+const toggleSort = () => {
+  isSortedAlphabetically.value = !isSortedAlphabetically.value
+}
+
+const toggleMoreOptions = () => {
+  showOptionsMenu.value = !showOptionsMenu.value
+}
+
+const sortByName = () => {
+  isSortedAlphabetically.value = true
+  showOptionsMenu.value = false
+}
+
+const sortByDate = () => {
+  isSortedAlphabetically.value = false
+  showOptionsMenu.value = false
+}
+
+const filteredNotes = computed(() => {
+  const query = props.searchQuery.toLowerCase().trim()
+  let result = props.notes.filter(n => !n.isArchived)
+  if (query) {
+    result = result.filter(note =>
+      note.title.toLowerCase().includes(query) ||
+      note.content.toLowerCase().includes(query)
+    )
+  }
+  if (isSortedAlphabetically.value) {
+    return [...result].sort((a, b) => a.title.localeCompare(b.title))
+  }
+  return [...result]
+})
+
+const activeNote = computed(() => {
+  const active = props.notes.find(n => n.id === activeNoteId.value)
+  if (active && !active.isArchived) return active
+  const nonArchived = props.notes.filter(n => !n.isArchived)
+  return nonArchived[0] || null
+})
+
+const selectNote = (id: string) => {
+  activeNoteId.value = id
+  emit('update:activeNoteId', id)
+}
+
+const addNewNote = () => {
+  router.post('/notes', {
+    title: '',
+    content: '',
+  }, {
+    preserveState: true,
+    preserveScroll: true,
+    onSuccess: () => {
+    },
+  })
+}
+
+const deleteNote = (id: string) => {
+  router.delete(`/notes/${id}`, {
+    preserveScroll: true,
+    preserveState: true,
+  })
+}
+
+const archiveNote = (id: string) => {
+  emit('archive-note', id)
+}
+
+const handleUpdateTitle = (title: string) => {
+  const note = props.notes.find(n => n.id === activeNoteId.value)
+  if (!note) return
+  note.title = title
+  debounceSave()
+}
+
+const handleUpdateContent = (content: string) => {
+  const note = props.notes.find(n => n.id === activeNoteId.value)
+  if (!note) return
+  note.content = content
+  debounceSave()
+}
+
+const debounceSave = () => {
+  if (saveTimeout) clearTimeout(saveTimeout)
+  saveTimeout = setTimeout(() => {
+    const note = props.notes.find(n => n.id === activeNoteId.value)
+    if (!note) return
+    router.put(`/notes/${note.id}`, {
+      title: note.title,
+      content: note.content,
+    }, {
+      preserveState: true,
+      preserveScroll: true,
+    })
+  }, 750)
+}
 </script>
 
 <template>
-  <div class="screen-view flex gap-6 h-full">
-    <div class="w-80 flex-shrink-0 flex flex-col">
-      <div class="flex items-center justify-between mb-4">
-        <h1 class="text-xl font-bold text-gray-900">Notes</h1>
-        <button
-          class="px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700"
-          @click="emit('add-note')"
-        >
-          + New Note
-        </button>
-      </div>
+  <div class="notes-screen">
+    <NotesSidebar
+      :filteredNotes="filteredNotes"
+      :activeNoteId="activeNoteId"
+      :isSortedAlphabetically="isSortedAlphabetically"
+      :showOptionsMenu="showOptionsMenu"
+      @select-note="selectNote"
+      @add-note="addNewNote"
+      @delete-note="deleteNote"
+      @archive-note="archiveNote"
+      @toggle-sort="toggleSort"
+      @toggle-more-options="toggleMoreOptions"
+      @sort-by-date="sortByDate"
+      @sort-by-name="sortByName"
+    />
 
-      <div v-if="notes.length === 0" class="text-gray-400 text-sm text-center mt-8">
-        No notes yet
-      </div>
-      <div v-else class="space-y-2 flex-1 overflow-y-auto">
-        <div
-          v-for="note in notes"
-          :key="note.id"
-          class="p-3 rounded-lg bg-white border border-gray-200 hover:shadow-sm cursor-pointer group"
-          @click="emit('select-note', note.id)"
-        >
-          <div class="font-medium text-gray-800 truncate">{{ note.title || 'Untitled' }}</div>
-          <div class="text-xs text-gray-400 mt-1 truncate">{{ note.content }}</div>
-          <div class="flex gap-2 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
-            <button class="text-xs text-gray-400 hover:text-red-500" @click.stop="emit('archive-note', note.id)">Archive</button>
-            <button class="text-xs text-gray-400 hover:text-red-600" @click.stop="emit('delete-note', note.id)">Delete</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="flex-1 bg-white rounded-xl border border-gray-200 p-6">
-      <div class="text-gray-400 text-center mt-20">Select a note to view and edit</div>
+    <NotesEditor
+      v-if="activeNote"
+      :activeNote="activeNote"
+      @update-title="handleUpdateTitle"
+      @update-content="handleUpdateContent"
+      @delete-note="deleteNote"
+      @archive-note="archiveNote"
+    />
+    <div v-else class="notes-empty-state">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="9" y1="9" x2="15" y2="9"></line>
+        <line x1="9" y1="13" x2="15" y2="13"></line>
+        <line x1="9" y1="17" x2="13" y2="17"></line>
+      </svg>
+      <p>No note selected. Click one from the side or create a new note!</p>
     </div>
   </div>
 </template>
+
+<style scoped>
+.notes-screen {
+  padding: 0;
+  display: flex;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
+
+.notes-empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  gap: 12px;
+  padding: 32px;
+}
+
+.notes-empty-state svg {
+  width: 48px;
+  height: 48px;
+}
+</style>
