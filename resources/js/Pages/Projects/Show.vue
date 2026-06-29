@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3'
 import AppLayout from '@/Layouts/AppLayout.vue'
-import ProjectScreen from '@/components/features/tasks/ProjectScreen.vue'
+import ProjectScreen from '@/Components/features/tasks/ProjectScreen.vue'
 import type { Project, TaskGroup } from '@/types/task'
 import { useTaskActions } from '@/composables/useTaskActions'
 

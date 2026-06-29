@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { usePage, router } from '@inertiajs/vue3'
-import Sidebar from '../components/ui/Sidebar.vue'
-import Header from '../components/ui/Header.vue'
-import ArchiveSheet from '../components/ui/ArchiveSheet.vue'
+import Sidebar from '@/Components/ui/Sidebar.vue'
+import Header from '@/Components/ui/Header.vue'
+import ArchiveSheet from '@/Components/ui/ArchiveSheet.vue'
 
 const page = usePage()
 
