@@ -71,6 +71,10 @@ defineProps<{
 </template>
 
 <style scoped>
+.dashboard-screen {
+  padding: 20px;
+}
+
 .screen-intro {
   margin-bottom: 32px;
 }
