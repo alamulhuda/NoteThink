@@ -32,7 +32,7 @@ class NoteController extends Controller
     {
         $note = Note::create([
             'user_id' => Auth::id(),
-            'title' => $request->input('title', 'Untitled Note'),
+            'title' => $request->input('title') ?: 'Untitled Note',
             'content' => $request->input('content', ''),
         ]);
 
